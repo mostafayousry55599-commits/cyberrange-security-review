@@ -86,7 +86,10 @@ def setup():
                          (title,cat,desc,pts,generate_password_hash(flag),hint,pub))
         conn.execute("INSERT INTO announcements VALUES(1,1,'Welcome to Winter CTF','Welcome! Read the rules before submitting flags.')")
         conn.commit()
-
+def is_team_member(team_id):
+    row=db().execute("SELECT 1 FROM members WHERE team_id=? AND user_id=?",
+                     (team_id,session.get("user_id"))).fetchone()
+    return row is not None
 def login_required(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
@@ -200,9 +203,14 @@ def submit(challenge_id):
     conn.execute("INSERT INTO submissions(user_id,team_id,challenge_id,submitted_flag,is_correct) VALUES(?,?,?,?,?)",
                  (session["user_id"],team["id"],challenge_id,flag[:250],int(correct)))
     if correct:
-        conn.execute("INSERT INTO solves(team_id,challenge_id,points_awarded) VALUES(?,?,?)",
-                     (team["id"],challenge_id,c["points"]))
-        flash("Correct flag! Points added.")
+        already=conn.execute("SELECT 1 FROM solves WHERE team_id=? AND challenge_id=?",
+                             (team["id"],challenge_id)).fetchone()
+        if already:
+            flash("Your team already solved this challenge.")
+        else:
+            conn.execute("INSERT INTO solves(team_id,challenge_id,points_awarded) VALUES(?,?,?)",
+                         (team["id"],challenge_id,c["points"]))
+            flash("Correct flag! Points added.")
     else: flash("Incorrect flag.")
     conn.commit()
     return redirect(f"/challenge/{challenge_id}")
@@ -220,6 +228,7 @@ def leaderboard(cid):
 def team_detail(team_id):
     t=db().execute("SELECT * FROM teams WHERE id=?",(team_id,)).fetchone()
     if not t: abort(404)
+    if not is_team_member(team_id): abort(403)
     members=db().execute("SELECT users.username,members.member_role FROM members JOIN users ON users.id=members.user_id WHERE members.team_id=?",(team_id,)).fetchall()
     return page("<h1>Team: "+t["name"]+"</h1><ul>"+"".join(f"<li>{m['username']} — {m['member_role']}</li>" for m in members)+"</ul><a href=/api/team/"+str(team_id)+"/activity>Activity API</a>")
 
@@ -312,6 +321,7 @@ def api_challenge(cid):
 @app.route("/api/team/<int:tid>/activity")
 @login_required
 def api_team_activity(tid):
+    if not is_team_member(tid): abort(403)
     rows=db().execute("""SELECT submissions.id,users.username,submissions.submitted_flag,
       submissions.is_correct,submissions.submitted_at FROM submissions JOIN users
       ON users.id=submissions.user_id WHERE submissions.team_id=? ORDER BY submissions.id DESC""",(tid,)).fetchall()
