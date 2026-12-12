@@ -2,7 +2,7 @@
 
 - *ID:* F-03
 - *Issue:* #8
-- *Pull request:* #7
+- *Pull request:* #9
 - *Owner:* Retage Yasser
 - *Affected route / function:* /submit/<int:challenge_id> — submit()
 - *Preconditions:* logged in as maya (team NullPointers)
