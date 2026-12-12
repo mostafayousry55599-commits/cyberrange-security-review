@@ -1,6 +1,6 @@
-# F-03 — Duplicate Flag Submission (Business Logic Flaw)
+# F-07 — Duplicate Flag Submission (Business Logic Flaw)
 
-- *ID:* F-03
+- *ID:* F-07
 - *Issue:* #8
 - *Pull request:* #9
 - *Owner:* Retage Yasser
