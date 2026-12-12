@@ -1,0 +1,108 @@
+
+
+
+
+
+rules:
+  - id: cyberrange-sql-fstring
+    languages: [python]
+    severity: ERROR
+    message: >
+      SQL query built with an f-string or % / .format() using a variable.
+      Use a parameterized query (sqlite3 "?" placeholders) instead.
+    metadata:
+      cwe: "CWE-89: SQL Injection"
+      category: security
+    patterns:
+      - pattern-either:
+          - pattern: $SQL = f"...{$VAR}..."
+          - pattern: $SQL = "...".format(...)
+          - pattern: $SQL = "..." % (...)
+      - pattern-inside: |
+          $SQL = ...
+          ...
+          $CUR.execute($SQL)
+
+  - id: cyberrange-render-template-string-with-user-data
+    languages: [python]
+    severity: ERROR
+    message: >
+      render_template_string() renders its first argument as a Jinja2
+      template. If that string includes unescaped request/user-controlled
+      data, this is server-side template injection (SSTI).
+    metadata:
+      cwe: "CWE-1336: Server-Side Template Injection"
+      category: security
+    pattern: render_template_string($BODY, ...)
+
+  - id: cyberrange-safe-filter-on-user-field
+    languages: [python]
+    severity: WARNING
+    message: >
+      The Jinja2 "|safe" filter disables HTML autoescaping. If the value
+      came from user- or author-supplied data, this enables stored XSS.
+    metadata:
+      cwe: "CWE-79: Cross-Site Scripting"
+      category: security
+    pattern-regex: '\{\{\s*[a-zA-Z_][a-zA-Z0-9_\.]*\s*\|\s*safe\s*\}\}'
+
+  - id: cyberrange-path-join-user-filename
+    languages: [python]
+    severity: ERROR
+    message: >
+      os.path.join() with a value that looks like a user-supplied filename,
+      with no secure_filename()/path containment check before it is used to
+      read or write a file. This allows path traversal via "../".
+    metadata:
+      cwe: "CWE-22: Path Traversal"
+      category: security
+    patterns:
+      - pattern: os.path.join($BASE, $NAME)
+      - pattern-not: os.path.join($BASE, secure_filename($NAME))
+
+  - id: cyberrange-hardcoded-secret-key
+    languages: [python]
+    severity: ERROR
+    message: >
+      A literal fallback/default value is used for SECRET_KEY or a
+      credential. If the environment variable is unset, a predictable
+      secret is used in production.
+    metadata:
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+      category: security
+    patterns:
+      - pattern-either:
+          - pattern: os.environ.get("SECRET_KEY", "...")
+          - pattern: os.environ.get($KEY, "...")
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: (?i).*(SECRET|PASSWORD|TOKEN|KEY).*
+
+  - id: cyberrange-flask-debug-true
+    languages: [python]
+    severity: WARNING
+    message: >
+      Flask app run with debug=True. The Werkzeug debugger allows remote
+      code execution if it is ever reachable outside local development.
+    metadata:
+      cwe: "CWE-489: Active Debug Code"
+      category: security
+    pattern: app.run(..., debug=True, ...)
+
+  - id: cyberrange-role-set-from-request-without-check
+    languages: [python]
+    severity: ERROR
+    message: >
+      A value taken directly from request form/args/json is written to a
+      "role" (or similar privilege) column without checking the caller's
+      own privilege first. This allows self-privilege-escalation.
+    metadata:
+      cwe: "CWE-269: Improper Privilege Management"
+      category: security
+    patterns:
+      - pattern-either:
+          - pattern: $ROLE = request.form.get("role", ...)
+          - pattern: $ROLE = request.form["role"]
+      - pattern-inside: |
+          def $FUNC(...):
+            ...
