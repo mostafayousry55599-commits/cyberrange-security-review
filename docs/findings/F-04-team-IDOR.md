@@ -1,6 +1,6 @@
-# F-04 — IDOR in Team Details & Activity API
+# F-08 — IDOR in Team Details & Activity API
 
-- **ID:** F-04
+- **ID:** F-08
 - **Issue:** #7
 - **Pull request:** #10
 - **Owner:** Toqa Mohamed

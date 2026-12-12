@@ -2,7 +2,7 @@
 
 - **ID:** F11
 - **Issue:** #2
-- **Pull request:** #2
+- **Pull request:** #4
 - **Owner:** Mostafa Yousry
 - **Affected route / function:** `/challenge-file/<path:filename>` — `challenge_file()` function
 - **Linked threat ID(s) from the model:** 166, 173, 364 (or as agreed in threat-review.md)
