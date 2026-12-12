@@ -1,0 +1,67 @@
+{
+  "generated_at": "2026-12-12T22:18:48.443254+00:00",
+  "pr_number": null,
+  "commit_sha": "21adb96dd6298d62c1abaed6a49df8853529ee9d",
+  "scanners": [
+    {
+      "name": "bandit",
+      "ran": true,
+      "error": null,
+      "finding_count": 2
+    },
+    {
+      "name": "semgrep",
+      "ran": true,
+      "error": null,
+      "finding_count": 8
+    },
+    {
+      "name": "pip-audit",
+      "ran": true,
+      "error": null,
+      "finding_count": 0
+    }
+  ],
+  "findings": [
+    {
+      "id": "1063aa9cc3d78c6d",
+      "source": "semgrep",
+      "rule_id": "cyberrange-sql-fstring",
+      "title": "Sql Fstring",
+      "file": "app.py",
+      "start_line": 270,
+      "end_line": 270,
+      "raw_severity": "HIGH",
+      "confidence_scanner": "MEDIUM",
+      "stride": [
+        "Tampering",
+        "Information Disclosure"
+      ],
+      "stride_reasoning": "Unsanitized input reaches a SQL query, so an attacker can alter the query's logic (Tampering) and potentially read data they should not have access to (Information Disclosure). Project DFD context assumes a local Flask/SQLite deployment; remote-database network threats should not be inferred without evidence.",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "status": "needs_review",
+      "evidence": "",
+      "explanation": "SQL query built with an f-string or % / .format() using a variable. Use a parameterized query (sqlite3 \"?\" placeholders) instead.\n",
+      "impact": "",
+      "remediation": "",
+      "human_review_status": "pending",
+      "cwe": "CWE-89",
+      "code_snippet": "    sql=f\"SELECT id,title,category,points FROM challenges WHERE title LIKE '%{q}%' OR category LIKE '%{q}%'\"\n",
+      "merged_from": [],
+      "not_scanned_reason": null
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "by_severity": {
+      "LOW": 0,
+      "MEDIUM": 0,
+      "HIGH": 1,
+      "CRITICAL": 0
+    },
+    "by_status": {
+      "needs_review": 1
+    }
+  }
+}

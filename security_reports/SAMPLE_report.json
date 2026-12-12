@@ -1,0 +1,349 @@
+{
+  "generated_at": "2026-12-12T10:15:58.272749+00:00",
+  "pr_number": "999",
+  "commit_sha": "43f281a708756a6ca5c2c58f827471b3dd83fbd6",
+  "scanners": [
+    {
+      "name": "bandit",
+      "ran": true,
+      "error": null,
+      "finding_count": 3
+    },
+    {
+      "name": "semgrep",
+      "ran": true,
+      "error": null,
+      "finding_count": 11
+    },
+    {
+      "name": "pip-audit",
+      "ran": true,
+      "error": null,
+      "finding_count": 0
+    }
+  ],
+  "findings": [
+    {
+      "id": "4c5e7d9403ffb7ad",
+      "source": "semgrep",
+      "rule_id": "cyberrange-hardcoded-secret-key",
+      "title": "Hardcoded Secret Key",
+      "file": "app.py",
+      "start_line": 7,
+      "end_line": 7,
+      "raw_severity": "HIGH",
+      "confidence_scanner": "MEDIUM",
+      "stride": [
+        "Spoofing"
+      ],
+      "stride_reasoning": "A predictable or hardcoded secret lets an attacker forge tokens/sessions and impersonate (spoof) another identity if the real secret is never set.",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "status": "needs_review",
+      "evidence": "",
+      "explanation": "A literal fallback/default value is used for SECRET_KEY or a credential. If the environment variable is unset, a predictable secret is used in production.\n",
+      "impact": "",
+      "remediation": "",
+      "human_review_status": "pending",
+      "cwe": "CWE-798",
+      "code_snippet": "app.config[\"SECRET_KEY\"] = os.environ.get(\"SECRET_KEY\", \"cyberrange-dev-secret-change-me\")\n",
+      "merged_from": [],
+      "not_scanned_reason": null
+    },
+    {
+      "id": "de0bee8fdc5900fd",
+      "source": "semgrep",
+      "rule_id": "cyberrange-render-template-string-with-user-data",
+      "title": "Render Template String With User Data",
+      "file": "app.py",
+      "start_line": 29,
+      "end_line": 29,
+      "raw_severity": "HIGH",
+      "confidence_scanner": "MEDIUM",
+      "stride": [
+        "Tampering",
+        "Elevation of Privilege"
+      ],
+      "stride_reasoning": "Rendering attacker-influenced text as a template lets an attacker run template expressions on the server, which can tamper with server state or escalate to code execution.",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "status": "needs_review",
+      "evidence": "",
+      "explanation": "render_template_string() renders its first argument as a Jinja2 template. If that string includes unescaped request/user-controlled data, this is server-side template injection (SSTI).\n",
+      "impact": "",
+      "remediation": "",
+      "human_review_status": "pending",
+      "cwe": "CWE-1336",
+      "code_snippet": "    return render_template_string(LAYOUT, body=render_template_string(body, **kwargs))\n",
+      "merged_from": [],
+      "not_scanned_reason": null
+    },
+    {
+      "id": "de0bee8fdc5900fd",
+      "source": "semgrep",
+      "rule_id": "cyberrange-render-template-string-with-user-data",
+      "title": "Render Template String With User Data",
+      "file": "app.py",
+      "start_line": 29,
+      "end_line": 29,
+      "raw_severity": "HIGH",
+      "confidence_scanner": "MEDIUM",
+      "stride": [
+        "Tampering",
+        "Elevation of Privilege"
+      ],
+      "stride_reasoning": "Rendering attacker-influenced text as a template lets an attacker run template expressions on the server, which can tamper with server state or escalate to code execution.",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "status": "needs_review",
+      "evidence": "",
+      "explanation": "render_template_string() renders its first argument as a Jinja2 template. If that string includes unescaped request/user-controlled data, this is server-side template injection (SSTI).\n",
+      "impact": "",
+      "remediation": "",
+      "human_review_status": "pending",
+      "cwe": "CWE-1336",
+      "code_snippet": "    return render_template_string(LAYOUT, body=render_template_string(body, **kwargs))\n",
+      "merged_from": [],
+      "not_scanned_reason": null
+    },
+    {
+      "id": "59895b57d4f531e1",
+      "source": "bandit+semgrep",
+      "rule_id": "cyberrange-sql-fstring",
+      "title": "Sql Fstring",
+      "file": "app.py",
+      "start_line": 142,
+      "end_line": 142,
+      "raw_severity": "HIGH",
+      "confidence_scanner": "HIGH",
+      "stride": [
+        "Tampering",
+        "Information Disclosure"
+      ],
+      "stride_reasoning": "Unsanitized input reaches a SQL query, so an attacker can alter the query's logic (Tampering) and potentially read data they should not have access to (Information Disclosure).",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "status": "needs_review",
+      "evidence": "",
+      "explanation": "SQL query built with an f-string or % / .format() using a variable. Use a parameterized query (sqlite3 \"?\" placeholders) instead.\n",
+      "impact": "",
+      "remediation": "",
+      "human_review_status": "pending",
+      "cwe": "CWE-89",
+      "code_snippet": "        sql = \"SELECT * FROM users WHERE username = '%s' OR email = '%s'\" % (identity, identity)\n",
+      "merged_from": [
+        "fe9528cf212c295a"
+      ],
+      "not_scanned_reason": null
+    },
+    {
+      "id": "e43639f87a316f99",
+      "source": "semgrep",
+      "rule_id": "cyberrange-role-set-from-request-without-check",
+      "title": "Role Set From Request Without Check",
+      "file": "app.py",
+      "start_line": 239,
+      "end_line": 239,
+      "raw_severity": "HIGH",
+      "confidence_scanner": "MEDIUM",
+      "stride": [
+        "Elevation of Privilege"
+      ],
+      "stride_reasoning": "A privilege field is written from user input without checking the caller's own role, letting any user grant themselves higher privileges.",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "status": "needs_review",
+      "evidence": "",
+      "explanation": "A value taken directly from request form/args/json is written to a \"role\" (or similar privilege) column without checking the caller's own privilege first. This allows self-privilege-escalation.\n",
+      "impact": "",
+      "remediation": "",
+      "human_review_status": "pending",
+      "cwe": "CWE-269",
+      "code_snippet": "        role=request.form.get(\"role\"); email=request.form.get(\"email\",\"\")\n",
+      "merged_from": [],
+      "not_scanned_reason": null
+    },
+    {
+      "id": "78e24039ad7afde1",
+      "source": "semgrep",
+      "rule_id": "cyberrange-path-join-user-filename",
+      "title": "Path Join User Filename",
+      "file": "app.py",
+      "start_line": 250,
+      "end_line": 250,
+      "raw_severity": "HIGH",
+      "confidence_scanner": "MEDIUM",
+      "stride": [
+        "Information Disclosure",
+        "Tampering"
+      ],
+      "stride_reasoning": "A path built from user input without containment lets an attacker read (or in some routes, write) files outside the intended directory.",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "status": "needs_review",
+      "evidence": "",
+      "explanation": "os.path.join() with a value that looks like a user-supplied filename, with no secure_filename()/path containment check before it is used to read or write a file. This allows path traversal via \"../\".\n",
+      "impact": "",
+      "remediation": "",
+      "human_review_status": "pending",
+      "cwe": "CWE-22",
+      "code_snippet": "    path=os.path.join(app.config[\"UPLOAD_FOLDER\"],filename)\n",
+      "merged_from": [],
+      "not_scanned_reason": null
+    },
+    {
+      "id": "1063aa9cc3d78c6d",
+      "source": "bandit+semgrep",
+      "rule_id": "cyberrange-sql-fstring",
+      "title": "Sql Fstring",
+      "file": "app.py",
+      "start_line": 258,
+      "end_line": 258,
+      "raw_severity": "HIGH",
+      "confidence_scanner": "HIGH",
+      "stride": [
+        "Tampering",
+        "Information Disclosure"
+      ],
+      "stride_reasoning": "Unsanitized input reaches a SQL query, so an attacker can alter the query's logic (Tampering) and potentially read data they should not have access to (Information Disclosure).",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "status": "needs_review",
+      "evidence": "",
+      "explanation": "SQL query built with an f-string or % / .format() using a variable. Use a parameterized query (sqlite3 \"?\" placeholders) instead.\n",
+      "impact": "",
+      "remediation": "",
+      "human_review_status": "pending",
+      "cwe": "CWE-89",
+      "code_snippet": "    sql=f\"SELECT id,title,category,points FROM challenges WHERE title LIKE '%{q}%' OR category LIKE '%{q}%'\"\n",
+      "merged_from": [
+        "33f847e6d2d403db"
+      ],
+      "not_scanned_reason": null
+    },
+    {
+      "id": "eb6e30ffd1f15644",
+      "source": "semgrep",
+      "rule_id": "cyberrange-path-join-user-filename",
+      "title": "Path Join User Filename",
+      "file": "app.py",
+      "start_line": 277,
+      "end_line": 277,
+      "raw_severity": "HIGH",
+      "confidence_scanner": "MEDIUM",
+      "stride": [
+        "Information Disclosure",
+        "Tampering"
+      ],
+      "stride_reasoning": "A path built from user input without containment lets an attacker read (or in some routes, write) files outside the intended directory.",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "status": "needs_review",
+      "evidence": "",
+      "explanation": "os.path.join() with a value that looks like a user-supplied filename, with no secure_filename()/path containment check before it is used to read or write a file. This allows path traversal via \"../\".\n",
+      "impact": "",
+      "remediation": "",
+      "human_review_status": "pending",
+      "cwe": "CWE-22",
+      "code_snippet": "            f.save(os.path.join(app.config[\"UPLOAD_FOLDER\"],filename))\n",
+      "merged_from": [],
+      "not_scanned_reason": null
+    },
+    {
+      "id": "ecaeac5d495c5d2b",
+      "source": "bandit+semgrep",
+      "rule_id": "B201",
+      "title": "flask_debug_true",
+      "file": "app.py",
+      "start_line": 320,
+      "end_line": 320,
+      "raw_severity": "HIGH",
+      "confidence_scanner": "HIGH",
+      "stride": [
+        "Information Disclosure",
+        "Elevation of Privilege"
+      ],
+      "stride_reasoning": "An interactive debugger exposed outside local development can both leak internal state and allow arbitrary code execution.",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "status": "needs_review",
+      "evidence": "",
+      "explanation": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+      "impact": "",
+      "remediation": "",
+      "human_review_status": "pending",
+      "cwe": "CWE-94",
+      "code_snippet": "319     with app.app_context(): setup()\n320     app.run(host=\"127.0.0.1\",port=5000,debug=True)\n",
+      "merged_from": [
+        "aa988998f0e84dee"
+      ],
+      "not_scanned_reason": null
+    },
+    {
+      "id": "73429ba2b1c1b3ba",
+      "source": "semgrep",
+      "rule_id": "cyberrange-safe-filter-on-user-field",
+      "title": "Safe Filter On User Field",
+      "file": "app.py",
+      "start_line": 24,
+      "end_line": 24,
+      "raw_severity": "MEDIUM",
+      "confidence_scanner": "MEDIUM",
+      "stride": [
+        "Tampering"
+      ],
+      "stride_reasoning": "Unescaped output lets an attacker inject script that runs in another user's browser, letting the attacker tamper with that user's session or actions on the page.",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "status": "needs_review",
+      "evidence": "",
+      "explanation": "The Jinja2 \"|safe\" filter disables HTML autoescaping. If the value came from user- or author-supplied data, this enables stored XSS.\n",
+      "impact": "",
+      "remediation": "",
+      "human_review_status": "pending",
+      "cwe": "CWE-79",
+      "code_snippet": "{{ body|safe }}\n",
+      "merged_from": [],
+      "not_scanned_reason": null
+    },
+    {
+      "id": "55a3c80a25ef9468",
+      "source": "semgrep",
+      "rule_id": "cyberrange-safe-filter-on-user-field",
+      "title": "Safe Filter On User Field",
+      "file": "app.py",
+      "start_line": 186,
+      "end_line": 186,
+      "raw_severity": "MEDIUM",
+      "confidence_scanner": "MEDIUM",
+      "stride": [
+        "Tampering"
+      ],
+      "stride_reasoning": "Unescaped output lets an attacker inject script that runs in another user's browser, letting the attacker tamper with that user's session or actions on the page.",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "status": "needs_review",
+      "evidence": "",
+      "explanation": "The Jinja2 \"|safe\" filter disables HTML autoescaping. If the value came from user- or author-supplied data, this enables stored XSS.\n",
+      "impact": "",
+      "remediation": "",
+      "human_review_status": "pending",
+      "cwe": "CWE-79",
+      "code_snippet": "      <div class=card>{{c.description|safe}}</div>\n",
+      "merged_from": [],
+      "not_scanned_reason": null
+    }
+  ],
+  "summary": {
+    "total": 11,
+    "by_severity": {
+      "LOW": 0,
+      "MEDIUM": 2,
+      "HIGH": 9,
+      "CRITICAL": 0
+    },
+    "by_status": {
+      "needs_review": 11
+    }
+  }
+}
