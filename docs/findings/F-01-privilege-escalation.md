@@ -1,8 +1,8 @@
-# F-01 — Privilege Escalation via Mass Assignment
+# F-10 — Privilege Escalation via Mass Assignment
 
-- ID: F-01
+- ID: F-10
 - Issue: #6
-- Pull request: #13
+- Pull request: #21
 - Owner: Salma Hatem
 - Affected route / function: /profile (POST) — profile() function
 - Linked threat ID(s) from the model: as agreed in threat-review.md
