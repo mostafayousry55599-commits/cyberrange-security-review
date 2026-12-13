@@ -14,8 +14,6 @@ def client(tmp_path, monkeypatch):
     upload_dir.mkdir()
     database = instance_dir / "cyberrange-test.sqlite"
 
-    # Create a harmless stand-in for the application source file so the
-    # traversal regression test would expose a real file if the route regressed.
     (project_root / "app.py").write_text("F11 traversal test sentinel", encoding="utf-8")
 
     monkeypatch.setitem(app.config, "TESTING", True)
@@ -25,8 +23,6 @@ def client(tmp_path, monkeypatch):
 
     test_client = app.test_client()
 
-    # The route is protected by login_required. Use the seeded regular
-    # player account (maya, user id 2) without storing a real password.
     with test_client.session_transaction() as session:
         session["user_id"] = 2
         session["role"] = "player"
@@ -56,8 +52,6 @@ def test_challenge_file_download_stays_within_upload_directory(client):
 def test_challenge_file_download_rejects_path_traversal(client, traversal_path):
     test_client, _upload_dir, _database = client
 
-    # Keep the path as supplied so the test exercises the path converter
-    # and the safe directory-serving check, rather than normalizing it first.
     response = test_client.get(
         f"/challenge-file/{traversal_path}",
         environ_overrides={"RAW_URI": f"/challenge-file/{traversal_path}"},

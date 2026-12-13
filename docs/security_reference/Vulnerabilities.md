@@ -1,11 +1,5 @@
 # CyberRange CTF Platform — Security Assessment & Threat Model Documentation
 
-**Student Name:** Karim Yousry Abdelrazek  
-**Student ID:** 2406243934  
-**Course / Department:** Cybersecurity Department, Faculty of Computer and Data Science  
-
----
-
 ## 1. DFD Threat Model Triage Summary & Justification
 
 Based on the Level 1 Data Flow Diagram (`CyberRange_Threat_Model_v3_complete.tm7`), Microsoft Threat Modeling Tool generated **393 STRIDE threats**:
